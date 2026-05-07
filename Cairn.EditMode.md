@@ -61,6 +61,8 @@ Cairn.EditMode:Open()
 
 Toggles Blizzard's Edit Mode panel (same as the player clicking Game Menu → Edit Mode).
 
+![Edit Mode active in Retail with a MyAddon frame highlighted and selected, the EditMode side panel visible](screenshots/edit-mode-frame.png)
+
 ## API reference
 
 | Method | What it does |

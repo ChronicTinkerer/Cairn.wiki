@@ -287,6 +287,8 @@ In v2 these calls also update the inline toolbar dropdowns/edit-box live.
 
 Make sure `Cairn.Log` has emitted at least one entry, then run `/cairn log`. The window appears with the entry visible. Toggle the level dropdown; entries below the cutoff disappear.
 
+![Cairn-LogWindow-2.0 with the Level dropdown set to DEBUG, Source narrowed to MyAddon, and a substring search applied](screenshots/log-window-filtered.png)
+
 ### Common patterns
 
 - **Default the source filter to your addon.** When you ship your own debug command, narrow the LogWindow to your source automatically:
@@ -458,6 +460,12 @@ settings:OpenStandalone()
 
 `/myaddon config` (or whatever you wired) opens Blizzard's Settings → AddOns → MyAddon. Toggle the checkbox; `db.profile.enabled` flips. `/reload` and the new value persists.
 
+![Blizzard Settings panel with a MyAddon entry showing toggle, range, and dropdown rows from the schema](screenshots/settings-blizzard-panel.png)
+
+For the standalone Cairn-Gui-2.0-rendered panel (renders every type, including `text`, `color`, `keybind`):
+
+![Cairn-SettingsPanel-2.0 standalone panel rendering all 8 schema types in one window](screenshots/settings-standalone-panel.png)
+
 ### Common patterns
 
 - **Owned UI for storage-only types.** `text`, `color`, and `keybind` don't render a Blizzard panel widget. Build your own:
@@ -610,6 +618,8 @@ end)
 
 The first two should print the auto-help text. The third should fire your config handler.
 
+![Chat output of /myaddon help showing the auto-help listing with config, reset, and other registered subcommands](screenshots/slash-auto-help.png)
+
 ### Common patterns
 
 - **Register slash in OnInit, not at file scope.** SavedVariables-derived state isn't ready at file scope; if your handler needs `db.profile`, register the slash from `OnInit`.
@@ -678,6 +688,8 @@ slash:Subcommand("edit", function() Cairn.EditMode:Open() end, "open Edit Mode")
 ### Step 5: Verify it works
 
 `/myaddon edit` (or whatever slash) opens Blizzard's Edit Mode panel. Drag your frame; the position persists across `/reload`.
+
+![Edit Mode active in Retail with a MyAddon frame highlighted (blue selection outline) and the Edit Mode side panel visible](screenshots/edit-mode-frame.png)
 
 ### Common patterns
 
@@ -1193,6 +1205,12 @@ win:SetPoint("CENTER")
 ```
 
 A small window appears in the middle of the screen. Drag the title bar; close button hides it.
+
+![A simple Cairn-Gui-2.0 Window centered on screen with the default theme: title bar, close button, empty content area](screenshots/gui2-basic-window.png)
+
+Once you've added child widgets and a layout, the window fills out:
+
+![A Cairn-Gui-2.0 Window with a TabGroup, Form layout containing EditBox + Slider + Dropdown + Checkbox + Button rows, and a primary-variant Button at the bottom](screenshots/gui2-complex-window.png)
 
 ### Common patterns
 

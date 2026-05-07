@@ -20,6 +20,10 @@ Gui:Acquire("Button", content, { text = "OK", variant = "primary" })
    .Cairn:On("Click", function() print("clicked") end)
 ```
 
+![A Cairn-Gui-2.0 Window with a heading Label and a primary-variant Button, vertical Stack layout](screenshots/gui2-basic-window.png)
+
+![A more complex Cairn-Gui-2.0 example: Window with a TabGroup containing a Form layout, EditBox, Slider, Dropdown, and Checkbox](screenshots/gui2-complex-window.png)
+
 ## Bundles
 
 The Cairn TOC loads four bundles by default:

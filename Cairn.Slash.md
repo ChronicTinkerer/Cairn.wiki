@@ -20,6 +20,8 @@ Cairn.Slash.Get("MyAddon")
 
 `/myaddon help` and `/myaddon ?` always print auto-help with the registered subcommands and their help text.
 
+![Chat output after running /myaddon help with several subcommands registered, showing the auto-help formatted listing](screenshots/slash-auto-help.png)
+
 ## Args parsing
 
 `s:Args(input)` splits input into a Lua array, respecting double-quoted segments:

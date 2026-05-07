@@ -28,6 +28,9 @@
 **Widget toolkit**
 - [[Cairn-Gui-2.0]]
 
+**Maintainer**
+- [[Screenshots Needed|Screenshots-Needed]]
+
 **External**
 - [Repo](https://github.com/ChronicTinkerer/cairn)
 - [CurseForge](https://www.curseforge.com/wow/addons/cairn)
