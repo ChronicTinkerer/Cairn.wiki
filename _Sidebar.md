@@ -2,6 +2,7 @@
 
 **Start here**
 - [[Getting Started|Getting-Started]]
+- [[Author Setup Guide|Author-Setup-Guide]]
 - [[Library Index|Lib-Index]]
 - [[FAQ]]
 - [[Contributing]]

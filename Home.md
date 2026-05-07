@@ -6,9 +6,12 @@ Cairn is a small collection of independent, modern Lua libraries for WoW addon a
 
 This wiki is the **reference manual**. The repo's [README](https://github.com/ChronicTinkerer/cairn/blob/main/README.md) is the marketing page; pages here go deeper.
 
+![Cairn LogWindow + a built-on-Cairn-Gui-2.0 settings panel side by side](screenshots/home-hero.png)
+
 ## Start here
 
 - **[[Getting Started|Getting-Started]]** — install, embed, write your first 25-line addon
+- **[[Author Setup Guide|Author-Setup-Guide]]** — step-by-step setup instructions for every module, in one combined page
 - **[[Library Index|Lib-Index]]** — one-paragraph summary + link to every library
 - **[[FAQ]]** — common questions about init timing, ElvUI compat, embedding, etc.
 - **[[Contributing]]** — repo conventions, release pipeline, version bumping, MINOR strategy

@@ -44,6 +44,8 @@ Do NOT embed `CairnStandalone/Cairn-Standalone-1.0.lua`. It's only meant for the
 
 ## Your first Cairn addon
 
+![Chat output of the 25-line addon on first login: two Cairn.Log INFO lines from MyAddon](screenshots/getting-started-chat-output.png)
+
 A complete addon: lifecycle hooks, persistent settings, a real Blizzard Settings panel entry, slash commands, printf-style logging. Under 25 lines.
 
 ```lua

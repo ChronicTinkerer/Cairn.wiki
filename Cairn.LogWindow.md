@@ -2,6 +2,8 @@
 
 Movable viewer for the [[Cairn.Log]] buffer. Built on [[Cairn-Gui-2.0]] (Window + ScrollFrame + Label body + toolbar with Level / Source `Dropdown`s, Search `EditBox`, and Clear `Button`).
 
+![Cairn-LogWindow-2.0 showing entries with the Level dropdown set to DEBUG, the Source dropdown narrowed to "MyAddon", and a search filter applied](screenshots/log-window-filtered.png)
+
 Open with `/cairn log` in the standalone addon, or call the public API directly.
 
 ```lua

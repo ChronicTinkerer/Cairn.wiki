@@ -75,6 +75,10 @@ settings:Open()             -- Blizzard panel
 settings:OpenStandalone()   -- Cairn-Gui-2.0 panel (if Cairn-SettingsPanel-2.0 is loaded)
 ```
 
+![Blizzard Settings panel with a MyAddon entry showing toggle, range, dropdown, and anchor schema rows](screenshots/settings-blizzard-panel.png)
+
+![Cairn-SettingsPanel-2.0 standalone panel rendering every schema type including text, color, and keybind rows](screenshots/settings-standalone-panel.png)
+
 Both coexist. `:OpenStandalone()` prefers `Cairn-SettingsPanel-2.0` when present and falls back to v1 (`Cairn-SettingsPanel-1.0`) when only v1 is loaded. The standalone path renders every schema type including the storage-only ones.
 
 ## Defaults seeding rules
