@@ -1,6 +1,8 @@
 # Cairn-Gui-2.0
 
-Modern widget library for Cairn addons. Composable, themed, animated, layout-aware. Replaces the v1 widget family (Diesal-derived); new code should use v2.
+Modern widget library for Cairn addons. Composable, themed, animated, layout-aware. Ported verbatim from the legacy Cairn at d89e0ad — it was already feature-complete and meets Cairn-2.0's simplicity principle without a rewrite. Lives at `Cairn-Gui/` in the repo (the `-2.0` suffix lives on the LibStub MAJOR, not the folder name; sub-folders for sub-MAJORs DO keep `-2.0` to match the MAJORs they register).
+
+Unlike the rewritten `-1.0` libs, the Cairn-Gui family is NOT exposed through the `Cairn.<Name>` umbrella — its MAJORs are at `-2.0`, not `-1.0`. Reach it directly via `LibStub("Cairn-Gui-2.0")`.
 
 ```lua
 local Gui = LibStub("Cairn-Gui-2.0")
