@@ -31,6 +31,8 @@ For pure-reference docs (full API tables, advanced topics) see the per-module pa
 - [[Author Setup Guide#cairntimer-setup|Cairn.Timer]]
 - [[Author Setup Guide#cairnfsm-setup|Cairn.FSM]]
 - [[Author Setup Guide#cairncomm-setup|Cairn.Comm]]
+- [[Author Setup Guide#cairndeque-setup|Cairn.Deque]]
+- [[Author Setup Guide#cairnmedia-setup|Cairn.Media]]
 
 **Widget toolkit:**
 
@@ -1122,6 +1124,220 @@ The other client's subscriber fires.
 - **255-char message cap.** Payload chunking is the caller's problem in v0.2. If you need more, split + reassemble with sequence numbers.
 - **`sender` is `Name-Realm` format on cross-realm.** Don't assume `==` to a bare `Name`.
 - **Don't collide with well-known prefixes** from popular addons. Pick something unique.
+
+---
+
+## Cairn.Deque setup
+
+> **Reference:** [[Cairn.Deque]] · **Status:** v0.2
+
+### Step 1: Confirm the dependency
+
+No Cairn module dependencies. Pure Lua data structure.
+
+### Step 2: Decide your role — queue, stack, or deque
+
+The same instance covers all three; pick the alias set that reads naturally at the call site:
+
+```lua
+-- Queue (FIFO):
+local q = Cairn.Deque.New()
+q:Enqueue("a"); q:Enqueue("b")
+print(q:Dequeue())  -- "a"
+
+-- Stack (LIFO):
+local s = Cairn.Deque.New()
+s:Push(1); s:Push(2); s:Push(3)
+print(s:Pop(), s:Top())  -- 3   2
+
+-- Deque (both ends):
+local d = Cairn.Deque.New()
+d:PushFront("head"); d:PushBack("tail")
+print(d:PopFront(), d:PopBack())  -- "head"   "tail"
+```
+
+### Step 3: (Optional) Cap the size
+
+```lua
+local recent = Cairn.Deque.New({ capacity = 50 })  -- onFull defaults to "drop"
+```
+
+When `capacity` is set and `onFull = "drop"` (the default), pushing onto a full deque silently evicts the **opposite** end. So `:PushBack` / `:Enqueue` evicts the oldest (front); `:PushFront` evicts the newest (back). Set `onFull = "error"` if you want overflow to raise instead — useful for back-pressure on work queues.
+
+### Step 4: (Optional) Subscribe to lifecycle events
+
+```lua
+local jobs = Cairn.Deque.New({ capacity = 1000, onFull = "error" })
+
+jobs:OnPushed(function(_, value, side)
+    log:Debug("queued at %s: %s", side, tostring(value))
+end, addonName)
+
+jobs:OnEmptied(function() log:Info("queue drained") end, addonName)
+```
+
+Subscriptions are lazy — instances pay zero overhead until the first `:OnX` call.
+
+### Step 5: Drain on a ticker (optional pattern)
+
+```lua
+Cairn.Timer:NewTicker(0.05, function()
+    local job = jobs:Dequeue()
+    if job then job:run() end
+end, addonName)
+```
+
+### Step 6: Cleanup in shutdown paths
+
+```lua
+function addon:OnLogout()
+    jobs:UnsubscribeAll(addonName)
+end
+```
+
+### Step 7: Verify it works
+
+```
+/run local d = Cairn.Deque.New() d:Push(1) d:Push(2) print(d:Pop(), d:Pop())
+```
+
+Prints `2  1`.
+
+### Common patterns
+
+- **Ring-buffer log tail:** `Cairn.Deque.New({ capacity = N })` plus `:Enqueue` for events. The deque always holds the most recent N entries; older ones evict silently.
+- **Work queue with back-pressure:** `onFull = "error"` plus `pcall` around `:Enqueue` lets you shed load when the queue saturates.
+- **Undo stack:** `:Push(snapshot)` on action, `:Pop()` to restore. Bound it with `capacity` so old undo state can't grow unbounded.
+- **BFS vs DFS frontier:** Same deque, swap `:Dequeue` (BFS) for `:Pop` (DFS).
+
+### Gotchas
+
+- **`capacity` overflow evicts the OPPOSITE end.** `:PushBack` evicts front (drop-oldest); `:PushFront` evicts back. Invariant: the newest value always wins a place.
+- **`onFull = "error"` raises a Lua error.** Wrap `:Enqueue` / `:PushBack` in `pcall` if you want to handle saturation without crashing the caller.
+- **Mutating mid-iteration is undefined.** `:Iter()` snapshots the current `_first` / `_last` indexes; pushing during iteration may visit or skip the new entry depending on which end you push.
+
+---
+
+## Cairn.Media setup
+
+> **Reference:** [[Cairn.Media]] · **Status:** v0.2
+
+### Step 1: Confirm the dependency
+
+No hard Cairn module dependencies. `LibSharedMedia-3.0` is a soft dep — used only when you register PUBLIC entries. Cairn vendors LSM, so standalone configurations always have it.
+
+### Step 2: Look up a built-in font / texture / sound
+
+```lua
+local Media = Cairn.Media
+
+local fontPath  = Media:GetFont("Default")        -- Fonts\FRIZQT__.TTF
+local barPath   = Media:GetStatusbar("Plain")
+local soundPath = Media:GetSound("Alert")
+```
+
+Five short-name spaces — `font`, `statusbar`, `border`, `background`, `sound` — each with their own `Get<Type>(name)` accessor. Lookup checks both public and private buckets; public wins on collision. The full reference list is in [[Cairn.Media]].
+
+### Step 3: Use them in your widgets
+
+```lua
+local fs = frame:CreateFontString(nil, "OVERLAY")
+fs:SetFont(Cairn.Media:GetFont("Default"), 12, "")
+fs:SetText("hello")
+
+PlaySoundFile(Cairn.Media:GetSound("Notify"), "Master")
+```
+
+### Step 4: (Optional) Decide private vs public for new assets
+
+| Mode      | Visible to other addons (WeakAuras / ElvUI / Details!)? | Use when                                        |
+|-----------|---------------------------------------------------------|-------------------------------------------------|
+| `private` | no                                                      | The asset is for your own addons (Vellum, Forge, etc.) |
+| `public`  | yes (registered as `"Cairn <ShortName>"`)                | You want to share the asset with the wider WoW ecosystem |
+
+You can mix: most entries private, a few specifically public.
+
+### Step 5: (Optional) Add your own free-license assets
+
+**Private addition** (visible only to Cairn consumers):
+
+1. Drop the file in `Cairn/CairnMedia/Assets/Private/<type>/<filename>`.
+2. Add one line in `_registerPrivate<Type>s()` inside `Cairn-Media-1.0.lua`:
+
+   ```lua
+   registerPrivate("font", "Inter", PRIVATE_ASSETS .. [[fonts\Inter-Regular.otf]])
+   ```
+
+**Public addition** (also LSM-registered):
+
+1. Drop the file in `Cairn/CairnMedia/Assets/Public/<type>/<filename>`.
+2. Add one line in `_registerPublic<Type>s()`:
+
+   ```lua
+   registerPublic("statusbar", "Smooth", PUBLIC_ASSETS .. [[statusbars\smooth.tga]])
+   ```
+
+After `/reload`, `Cairn.Media:GetFont("Inter")` returns the new path. For public entries, `LSM:Fetch("font", "Cairn Inter")` also works.
+
+The `.gitkeep` files in each folder include a one-line reminder of which `register*` function to call, so you don't have to look it up.
+
+### Step 6: (Optional) Build a settings dropdown listing Cairn media
+
+```lua
+-- Every Cairn font (merged across both buckets):
+local choices = {}
+for _, name in ipairs(Cairn.Media:ListFonts()) do
+    choices[name] = name
+end
+
+-- Or only public entries (matching what other LSM addons see):
+local publicChoices = {}
+for _, name in ipairs(Cairn.Media:ListPublicFonts()) do
+    publicChoices[name] = "Cairn " .. name   -- the LSM-registered display name
+end
+
+Cairn.Settings.New(addonName, db, {
+    { key = "font", type = "dropdown", default = "Default",
+      label = "Font", choices = choices },
+})
+```
+
+`:ListStatusbars()`, `:ListBorders()`, `:ListBackgrounds()`, `:ListSounds()` are the same shape, with matching `:ListPublic<Type>s()` and `:ListPrivate<Type>s()` filters.
+
+### Step 7: Verify it works
+
+```
+/run print(Cairn.Media:GetFont("Default"))
+/run print(Cairn.Media:IsPublic("font", "Default"))   -- false in v1; all built-ins are private
+```
+
+### Common patterns
+
+- **Theme tie-in:** `Cairn-Gui-Theme-Default-2.0` already soft-deps on Cairn.Media for `font.body` / `font.heading` / `font.small`. If you write your own theme bundle, do the same: `local Media = LibStub("Cairn-Media-1.0", true)` then `(Media and Media:GetFontPath("Default")) or STANDARD_TEXT_FONT`. Mode-agnostic — works whether `Default` is currently private or has been promoted to public.
+- **Promote a private entry to public without moving the file:** add a `registerPublic(...)` line that re-references the same path the `registerPrivate(...)` line uses. Public wins on collision, so `IsPublic` flips true after `/reload`.
+
+### Gotchas
+
+- **Private is the default.** All v1 built-ins ship as private. The public bucket starts empty — you have to opt in by registering with `registerPublic(...)`.
+- **Public registrations need LSM loaded.** Standalone Cairn vendors LSM, so this is automatic. Embedded consumers who omit `Libs/LibSharedMedia-3.0/` get private-only behavior; `registerPublic` silently skips the LSM call but still stores the entry internally.
+- **`Get*` returns nil for unknown names.** Defensive callers should `or` a fallback: `Media:GetFont("Maybe") or STANDARD_TEXT_FONT`.
+- **`SetFont` flags arg is mandatory on Interface 120005.** Pass `""` for no flags: `fs:SetFont(path, 12, "")`. The two-arg form errors silently.
+
+### Step 8: (Optional) Render Material Symbols icons
+
+Three Material Symbols icon fonts ship as PUBLIC entries (`MaterialOutlined`, `MaterialRounded`, `MaterialSharp`). Pair them with the icon-glyph registry to display named icons:
+
+```lua
+local Media = Cairn.Media
+local fs = frame:CreateFontString(nil, "OVERLAY")
+fs:SetFont(Media:GetFont("MaterialOutlined"), 16, "")   -- pick a style
+fs:SetText(Media:GetIconGlyph("close"))                  -- pick an icon
+fs:SetTextColor(1, 1, 1)
+```
+
+53 commonly-needed UI / WoW icon names are pre-registered (`close` / `menu` / `settings` / `search` / `info` / `warning` / `lock` / `star` / `folder` / `emoji_events` / `bolt` / `shield` / etc.). The full list and Material Symbols Unicode codepoints are documented in [[Cairn.Media]].
+
+Add more glyphs via `Cairn.Media:RegisterIcon("custom_thing", 0xE9F0)` from consumer code, or edit `_registerIcons()` inside `Cairn-Media-1.0.lua` directly. Find more codepoints at https://fonts.google.com/icons.
 
 ---
 

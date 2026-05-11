@@ -21,7 +21,7 @@ Any addon that depends on Cairn loads after it automatically.
 
 ## Path 2: Embedded
 
-Drop the Cairn module files into your addon's `Libs/` directory and include them in your `.toc` BEFORE your own files. LibStub's version dedup means only the highest-version copy stays loaded even if multiple addons embed the same module.
+Drop the Cairn module files into your addon's `Libs/` directory and include them in your `.toc` BEFORE your own files. `CairnUtil/` must load first — every other Cairn lib pulls shared helpers from it. LibStub's version dedup means only the highest-version copy stays loaded even if multiple addons embed the same module.
 
 ```
 MyAddon/
@@ -29,18 +29,23 @@ MyAddon/
   Libs/
     LibStub/LibStub.lua
     Cairn/
-      Cairn.lua
-      CairnEvents/Cairn-Events-1.0.lua
-      CairnLog/Cairn-Log-1.0.lua
-      CairnDB/Cairn-DB-1.0.lua
-      CairnSettings/Cairn-Settings-1.0.lua
-      CairnAddon/Cairn-Addon-1.0.lua
-      CairnSlash/Cairn-Slash-1.0.lua
-      CairnEditMode/Cairn-EditMode-1.0.lua    -- optional; needs LibEditMode
+      CairnUtil/Cairn-Util.lua        -- must load first
+      CairnUtil/Cairn-Util-Hash.lua
+      CairnUtil/Cairn-Util-Pcall.lua
+      CairnUtil/Cairn-Util-Table.lua
+      CairnAddon/Cairn-Addon.lua
+      CairnDB/Cairn-DB.lua
+      CairnEvents/Cairn-Events.lua
+      CairnSlash/Cairn-Slash.lua
+      CairnLocale/Cairn-Locale.lua
+      CairnLog/Cairn-Log.lua
+      CairnHooks/Cairn-Hooks.lua
+      CairnTimer/Cairn-Timer.lua
+      CairnCallback/Cairn-Callback.lua
+      CairnMedia/Cairn-Media.lua
+      CairnSettings/Cairn-Settings.lua
   Core.lua
 ```
-
-Do NOT embed `CairnStandalone/Cairn-Standalone-1.0.lua`. It's only meant for the standalone Cairn addon (it wires SavedVariables and the `/cairn` slash router).
 
 ## Your first Cairn addon
 
@@ -51,26 +56,27 @@ A complete addon: lifecycle hooks, persistent settings, a real Blizzard Settings
 ```lua
 -- MyAddon/Core.lua
 local addonName = ...
-local addon     = Cairn.Addon.New(addonName)
-local log       = addon:Log()
+local addon     = Cairn.Addon:New(addonName)
+local log       = Cairn.Log:New(addonName)
 
-local db        = Cairn.DB.New("MyAddonDB", {
-    defaults = { profile = { scale = 1.0, enabled = true } },
+local db        = Cairn.DB:New("MyAddonDB", {
+    profile = { scale = 1.0, enabled = true },
 })
 
-local settings  = Cairn.Settings.New(addonName, db, {
+local settings  = Cairn.Settings:New(addonName, db, {
     { key = "enabled", type = "toggle", default = true, label = "Enabled" },
     { key = "scale",   type = "range",  default = 1.0,
       min = 0.5, max = 2.0, step = 0.1, label = "Scale" },
 })
 
-local slash     = Cairn.Slash.Register(addonName, "/myaddon")
-slash:Subcommand("config", function() settings:Open() end, "open settings")
-slash:Subcommand("reset",  function() db:ResetProfile() end, "reset profile")
+local slash     = Cairn.Slash:Register(addonName, "/myaddon")
+slash:Sub("config", function() settings:Open() end, "open settings")
 
 function addon:OnInit()  log:Info("init: SVs ready") end
 function addon:OnLogin() log:Info("welcome back, scale=%s", tostring(db.profile.scale)) end
 ```
+
+The `Cairn.X:Method(...)` form is the umbrella style and is the recommended consumer surface. The equivalent direct form is `LibStub("Cairn-Addon-1.0"):New(...)`.
 
 Your `.toc` needs:
 
@@ -90,16 +96,25 @@ WoW loads SavedVariables AFTER your addon's `.lua` files execute, but BEFORE `AD
 Defer the first access to `OnInit`:
 
 ```lua
-local db = Cairn.DB.New("MyAddonDB", { defaults = {...} })
+local db = Cairn.DB:New("MyAddonDB", { profile = {...} })
 ns.db = db
 -- Do NOT read db.profile here.
 
-local addon = Cairn.Addon.New("MyAddon")
+local addon = Cairn.Addon:New("MyAddon")
 function addon:OnInit()
     local _ = db.profile          -- safe: SVs are loaded
     if db.profile.foo == nil then db.profile.foo = {} end
 end
 ```
+
+## Confirming a working install
+
+The Cairn repo ships a `CairnDemo` sub-addon at `Cairn/SubAddons/CairnDemo/`. Enable it in the AddOns list, then:
+
+- `/cairndemo run` — runs a 20-line PASS/FAIL smoke covering every rewritten lib through the `Cairn.*` umbrella.
+- `/cairndemo gui` — pops a visible window with a clicky button, confirming the Cairn-Gui-2.0 stack + Theme-Default loaded.
+
+CairnDemo's source also doubles as a reference implementation for new consumers.
 
 ## Next steps
 

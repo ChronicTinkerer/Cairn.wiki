@@ -18,33 +18,29 @@ This wiki is the **reference manual**. The repo's [README](https://github.com/Ch
 
 ## Library reference
 
-Core libraries (v0.1):
+The 12 rewritten libs (all at LibStub MAJOR `Cairn-<Name>-1.0`, all reachable via the `Cairn.<Name>` umbrella):
 
-- [[Cairn.Events]] — WoW event subscription
+- [[Cairn.Addon]] — addon lifecycle helpers with retro-fire
+- [[Cairn.DB]] — SavedVariables with profiles + defaults
+- [[Cairn.Slash]] — slash router with nested subcommands + auto-help
+- [[Cairn.Events]] — WoW event router + internal addon-to-addon channel
+- [[Cairn.Locale]] — i18n with locale fallback + runtime-change events
 - [[Cairn.Log]] — leveled per-source logger
 - [[Cairn.LogWindow]] — built-in log viewer
-- [[Cairn.DB]] — SavedVariables with profiles
+- [[Cairn.Hooks]] — Pre / Post / Wrap hook helpers
+- [[Cairn.Timer]] — After / Every / Debounce / Stopwatch with ownership tracking
+- Cairn.Callback — CallbackHandler-1.0 upstream-compat shim
+- Cairn.Util — Hash / Pcall / Table sub-namespaces
+- [[Cairn.Media]] — dual-mode media registry (private + public; fonts, statusbars, borders, backgrounds, sounds, icon glyphs)
 - [[Cairn.Settings]] — declarative schema + Blizzard panel bridge
-- [[Cairn.Addon]] — addon lifecycle helpers
-- [[Cairn.Slash]] — generic slash router
 
-v0.2 additions:
-
-- [[Cairn.EditMode]] — optional LibEditMode wrapper
-- [[Cairn.Locale]] — i18n with locale fallback
-- [[Cairn.Hooks]] — multi-callback hook helper
-- [[Cairn.Sequencer]] — composable step runner
-- [[Cairn.Timer]] — owner-grouped timers + named replacement
-- [[Cairn.FSM]] — flat state machine with async transitions
-- [[Cairn.Comm]] — addon-to-addon messaging
-
-Widget toolkit:
+Widget toolkit (kept at `-2.0` MAJORs; accessed via `LibStub("Cairn-Gui-2.0")`, NOT the umbrella):
 
 - [[Cairn-Gui-2.0]] — modern widget library (Window, Button, ScrollFrame, EditBox, Dropdown, ...)
 
 ## Status
 
-**Current:** v0.2.0-dev. v0.1 shipped. v0.2 in progress.
+**Current:** build 14. Twelve libs rewritten with `-1.0` MAJORs; Cairn-Gui-2.0 family ported verbatim.
 
 **WoW client coverage:** Retail (120005), MoP Classic (50503), TBC Anniversary (20505), Classic Era / Hardcore (11508), Experimental PTR (120007).
 

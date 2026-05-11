@@ -7,23 +7,18 @@
 - [[FAQ]]
 - [[Contributing]]
 
-**Core libraries**
+**Libraries (build 14, `-1.0` MAJORs)**
+- [[Cairn.Addon]]
+- [[Cairn.DB]]
+- [[Cairn.Slash]]
 - [[Cairn.Events]]
+- [[Cairn.Locale]]
 - [[Cairn.Log]]
 - [[Cairn.LogWindow]]
-- [[Cairn.DB]]
-- [[Cairn.Settings]]
-- [[Cairn.Addon]]
-- [[Cairn.Slash]]
-
-**v0.2 libraries**
-- [[Cairn.EditMode]]
-- [[Cairn.Locale]]
 - [[Cairn.Hooks]]
-- [[Cairn.Sequencer]]
 - [[Cairn.Timer]]
-- [[Cairn.FSM]]
-- [[Cairn.Comm]]
+- [[Cairn.Media]]
+- [[Cairn.Settings]]
 
 **Widget toolkit**
 - [[Cairn-Gui-2.0]]

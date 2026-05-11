@@ -102,7 +102,7 @@ Common tokens:
 | `color.border.focus` | Focused element border. |
 | `color.fg.text[.muted/.disabled/.danger/.success/.warning/.on_accent]` | Text colors. |
 | `color.accent.primary[.hover]` | Brand accent. |
-| `font.body` / `font.heading` / `font.small` | Standard text fonts. |
+| `font.body` / `font.heading` / `font.small` | Standard text fonts. The default theme soft-deps on [[Cairn.Media]] for these — `font.body` and `font.small` resolve to `Cairn.Media:GetFontPath("Default")` and `font.heading` to `GetFontPath("Heading")` when Cairn-Media is loaded, with `STANDARD_TEXT_FONT` / `Fonts\MORPHEUS.TTF` fallbacks otherwise. |
 
 ## Strata convention
 
