@@ -3,15 +3,15 @@
 A dual-mode media registry for Cairn-using addons. A curated set of fonts, statusbar textures, borders, backgrounds, and sounds, accessible by short name (`Default`, `Heading`, `Plain`, etc.) — no LSM ceremony, no prefix to remember at the call site.
 
 ```lua
-local Media = LibStub("Cairn-Media-1.0")
+local fontPath = Cairn.Media:GetFont("Default")        -- Fonts\FRIZQT__.TTF
+local barPath  = Cairn.Media:GetStatusbar("Plain")     -- Interface\TargetingFrame\UI-StatusBar
+local sound    = Cairn.Media:GetSound("Alert")         -- Sound\Interface\RaidWarning.ogg
 
-local fontPath = Media:GetFont("Default")        -- Fonts\FRIZQT__.TTF
-local barPath  = Media:GetStatusbar("Plain")     -- Interface\TargetingFrame\UI-StatusBar
-local sound    = Media:GetSound("Alert")         -- Sound\Interface\RaidWarning.ogg
-
-myFontString:SetFont(Media:GetFont("Heading"), 16, "")
-PlaySoundFile(Media:GetSound("Notify"), "Master")
+myFontString:SetFont(Cairn.Media:GetFont("Heading"), 16, "")
+PlaySoundFile(Cairn.Media:GetSound("Notify"), "Master")
 ```
+
+The `Cairn.Media` umbrella reference is equivalent to `LibStub("Cairn-Media-1.0")`.
 
 ## Two modes: public + private
 
@@ -246,9 +246,11 @@ For cases the sugar doesn't cover (one-off `LSM:Register` of consumer assets, `L
 
 ```lua
 local Media = LibStub("Cairn-Media-1.0", true)
-local FONT_BODY    = (Media and Media:GetFontPath("Default")) or STANDARD_TEXT_FONT
-local FONT_HEADING = (Media and Media:GetFontPath("Heading")) or [[Fonts\MORPHEUS.TTF]]
+local FONT_BODY    = (Media and Media:GetFont("Default")) or STANDARD_TEXT_FONT
+local FONT_HEADING = (Media and Media:GetFont("Heading")) or [[Fonts\MORPHEUS.TTF]]
 ```
+
+(Theme code uses the direct `LibStub` form rather than the `Cairn.Media` umbrella because Theme-Default loads before the umbrella's `__index` would necessarily be present, and because the soft-dep pattern wants an explicit `nil` rather than a missing-table error if Cairn-Media isn't loaded.)
 
 Lookup is mode-agnostic, so if you later override the private `Default` font with a public `Default` font (e.g., a free-license Inter you've shipped), the theme picks it up automatically without needing a code change.
 

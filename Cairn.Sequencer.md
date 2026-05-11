@@ -1,5 +1,7 @@
 # Cairn.Sequencer
 
+> **Status: Future work.** This library is not part of the currently-shipping Cairn build. The design notes below are preserved as a planning record for a possible future release; the lib does not exist in the addon today. For the libraries that DO ship, see [Lib-Index](Lib-Index).
+
 A small, generic step runner. Each step is a function that returns truthy to advance and falsy to retry on the next tick. Useful for guide/quest steps, multi-stage tutorials, deploy-style preflight checks — anything ordered that you want to drive from a ticker.
 
 ```lua

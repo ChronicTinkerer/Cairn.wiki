@@ -1,5 +1,7 @@
 # Cairn.EditMode
 
+> **Status: Future work.** This library is not part of the currently-shipping Cairn build. The design notes below are preserved as a planning record for a possible future release; the lib does not exist in the addon today. For the libraries that DO ship, see [Lib-Index](Lib-Index).
+
 Optional [LibEditMode](https://github.com/p3lim-wow/LibEditMode) wrapper. Lets your addon's frame participate in Blizzard's Edit Mode (the "drag your UI around" feature in modern Retail).
 
 ```lua

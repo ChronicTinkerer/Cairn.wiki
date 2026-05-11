@@ -12,14 +12,26 @@ Cairn/
   Cairn_Vanilla.toc          Classic Era / Hardcore.
   Cairn_XPTR.toc             Experimental PTR.
                              All five share the same load order.
-  Cairn.lua                  Umbrella facade + /cairn slash router.
-  CairnEvents/, CairnLog/, ...   One folder per LibStub module.
+  CairnUtil/                 Loads FIRST; everything else pulls from here.
+                             Cairn-Util.lua + Cairn-Util-Hash.lua
+                             + Cairn-Util-Pcall.lua + Cairn-Util-Table.lua
+                             (plus vendored AF_MD5.lua).
+  CairnAddon/, CairnDB/, ... One folder per rewritten lib (all at MAJOR -1.0).
+  CairnMedia/                Cairn-Media-1.0 + Cairn-Media-Icons.lua sub-file.
+  CairnCallback/             Cairn-Callback-1.0 (also registers under
+                             upstream CallbackHandler-1.0 slot).
   Libs/LibStub/              Vendored LibStub.
-  Libs/CallbackHandler-1.0/  CallbackHandler-1.0 shim (ElvUI MINOR=8 port).
   Libs/LibSharedMedia-3.0/   Vendored LSM (unmodified).
-  Cairn-Gui-1.0/             Diesal-derived v1 widget family.
-  Cairn-Gui-2.0/             v2 widget library + bundles.
-  CairnStandalone/           Standalone-only glue (SavedVariables + slash).
+  Cairn-Gui/                 v2 widget library + bundles. Sub-folders are
+                             Cairn-Gui-Widgets-Standard-2.0/,
+                             Cairn-Gui-Widgets-Secure-2.0/,
+                             Cairn-Gui-Layouts-Extra-2.0/,
+                             Cairn-Gui-Theme-Default-2.0/
+                             (each keeps -2.0 because the folder name
+                              matches the LibStub MAJOR it registers).
+  CairnLogWindow-2.0/        Cairn-Gui-2.0 consumer (log viewer).
+  CairnSettingsPanel-2.0/    Cairn-Gui-2.0 consumer (settings renderer).
+  SubAddons/CairnDemo/       Reference-implementation sub-addon.
   README.md, CHANGELOG.md, LICENSE
 ```
 
@@ -40,7 +52,7 @@ Tracked exceptions: GitHub workflow + issue templates under `.github/`, `.pkgmet
 
 **Cairn package version** (`## Version:` in the TOC files): sequential integer build numbers. Each release run bumps by 1. Higher integers are newer than any older YYMMDDHHMM-stamped version (the convention changed 2026-05-06).
 
-**Per-lib MINOR** (e.g. `Cairn-Events-1.0` MINOR=N): independent integer per library. Bump on:
+**Per-lib MINOR** (e.g. `Cairn-Events-1.0` MINOR=N): independent integer per library. Build 14 reset all 12 rewritten libs' MINORs to a uniform 14 (one-time alignment for the rewrite cut). After this, MINORs bump independently. Bump on:
 
 - Public API addition (compatible) — bump MINOR
 - Public API change (breaking) — bump the LibStub MAJOR (`Cairn-Events-2.0`), keep v1 loading until consumers migrate
@@ -110,5 +122,5 @@ The Framework Gap template is the input for MINOR-bump candidates: triaged gaps 
 
 MIT for everything in the Cairn repo with two exceptions:
 
-- The `Cairn-Gui-1.0` family files retain their original BSD 3-clause headers from the [Diesal libraries](https://www.curseforge.com/wow/addons/diesallibs) (2014, last upstream by diesal2010). Modified-for-Cairn notes are added inline; the original copyright is intact.
 - Vendored libs (`LibStub`, `LibSharedMedia-3.0`) keep their upstream licenses (public domain, LGPL v2.1).
+- `CairnUtil/AF_MD5.lua` (vendored kikito md5.lua + WoW compatibility tweaks) is MIT with the original copyright notice preserved in the file.

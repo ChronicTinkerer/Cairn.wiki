@@ -1,5 +1,7 @@
 # Cairn.Comm
 
+> **Status: Future work.** This library is not part of the currently-shipping Cairn build. The design notes below are preserved as a planning record for a possible future release; the lib does not exist in the addon today. For the libraries that DO ship, see [Lib-Index](Lib-Index).
+
 Thin wrapper over `CHAT_MSG_ADDON` / `C_ChatInfo.SendAddonMessage`. Each addon picks a prefix (max 16 chars) and subscribes to incoming messages on that prefix. Supports `PARTY` / `RAID` / `INSTANCE_CHAT` / `GUILD` / `WHISPER` channels plus a `SendBroadcast` that auto-picks the best one.
 
 ```lua

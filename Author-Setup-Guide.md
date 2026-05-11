@@ -12,27 +12,21 @@ For pure-reference docs (full API tables, advanced topics) see the per-module pa
 - [[Author Setup Guide#standalone-vs-embedded-mode|Standalone vs embedded mode]]
 - [[Author Setup Guide#minimal-cairn-addon|Minimal Cairn addon (the 25-line baseline)]]
 
-**Per-module setup (v0.1):**
+**Per-module setup (rewritten `-1.0` libs):**
 
+- [[Author Setup Guide#cairnaddon-setup|Cairn.Addon]]
+- [[Author Setup Guide#cairndb-setup|Cairn.DB]]
+- [[Author Setup Guide#cairnslash-setup|Cairn.Slash]]
 - [[Author Setup Guide#cairnevents-setup|Cairn.Events]]
+- [[Author Setup Guide#cairnlocale-setup|Cairn.Locale]]
 - [[Author Setup Guide#cairnlog-setup|Cairn.Log]]
 - [[Author Setup Guide#cairnlogwindow-setup|Cairn.LogWindow]]
-- [[Author Setup Guide#cairndb-setup|Cairn.DB]]
-- [[Author Setup Guide#cairnsettings-setup|Cairn.Settings]]
-- [[Author Setup Guide#cairnaddon-setup|Cairn.Addon]]
-- [[Author Setup Guide#cairnslash-setup|Cairn.Slash]]
-
-**Per-module setup (v0.2):**
-
-- [[Author Setup Guide#cairneditmode-setup|Cairn.EditMode]]
-- [[Author Setup Guide#cairnlocale-setup|Cairn.Locale]]
 - [[Author Setup Guide#cairnhooks-setup|Cairn.Hooks]]
-- [[Author Setup Guide#cairnsequencer-setup|Cairn.Sequencer]]
 - [[Author Setup Guide#cairntimer-setup|Cairn.Timer]]
-- [[Author Setup Guide#cairnfsm-setup|Cairn.FSM]]
-- [[Author Setup Guide#cairncomm-setup|Cairn.Comm]]
-- [[Author Setup Guide#cairndeque-setup|Cairn.Deque]]
 - [[Author Setup Guide#cairnmedia-setup|Cairn.Media]]
+- [[Author Setup Guide#cairnsettings-setup|Cairn.Settings]]
+
+> **Note:** sections in this guide for `Cairn.Sequencer`, `Cairn.FSM`, `Cairn.Comm`, `Cairn.Deque`, and `Cairn.EditMode` describe libs that were cut from the rewrite's initial scope (per `.dev/docs/OBJECTIVES.md`) and no longer ship. They remain below for historical reference until each is either reintroduced when a real consumer needs it or removed from this guide. Treat their setup instructions as outdated.
 
 **Widget toolkit:**
 
@@ -255,9 +249,9 @@ Then `/cairn log` (in standalone mode) opens [[Cairn.LogWindow]] and you see the
 
 ### Step 1: Confirm the dependency
 
-Standalone: included automatically. Embedded: include both `CairnLog/Cairn-Log-1.0.lua` AND either `CairnLogWindow/Cairn-LogWindow-1.0.lua` (v1, lighter) or the full v2 stack (`Cairn-Gui-2.0/...` + `CairnLogWindow-2.0/Cairn-LogWindow-2.0.lua`).
+Standalone: included automatically. Embedded: include `CairnLog/Cairn-Log.lua` plus the full v2 stack (`Cairn-Gui/...` + `CairnLogWindow-2.0/Cairn-LogWindow-2.0.lua`). The standalone Cairn-LogWindow-1.0 variant has been removed; the v2 version is the only shipped log window.
 
-For v2 you also need the Cairn-Gui-2.0 family loaded; see the [[#cairn-gui-20-setup|Cairn-Gui-2.0 setup section]] below.
+You also need the Cairn-Gui-2.0 family loaded; see the [[#cairn-gui-20-setup|Cairn-Gui-2.0 setup section]] below.
 
 ### Step 2: Open the window
 
@@ -1313,7 +1307,7 @@ Cairn.Settings.New(addonName, db, {
 
 ### Common patterns
 
-- **Theme tie-in:** `Cairn-Gui-Theme-Default-2.0` already soft-deps on Cairn.Media for `font.body` / `font.heading` / `font.small`. If you write your own theme bundle, do the same: `local Media = LibStub("Cairn-Media-1.0", true)` then `(Media and Media:GetFontPath("Default")) or STANDARD_TEXT_FONT`. Mode-agnostic — works whether `Default` is currently private or has been promoted to public.
+- **Theme tie-in:** `Cairn-Gui-Theme-Default-2.0` already soft-deps on Cairn.Media for `font.body` / `font.heading` / `font.small`. If you write your own theme bundle, do the same: `local Media = LibStub("Cairn-Media-1.0", true)` then `(Media and Media:GetFont("Default")) or STANDARD_TEXT_FONT`. Mode-agnostic — works whether `Default` is currently private or has been promoted to public.
 - **Promote a private entry to public without moving the file:** add a `registerPublic(...)` line that re-references the same path the `registerPrivate(...)` line uses. Public wins on collision, so `IsPublic` flips true after `/reload`.
 
 ### Gotchas

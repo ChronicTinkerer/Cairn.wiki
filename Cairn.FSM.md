@@ -1,5 +1,7 @@
 # Cairn.FSM
 
+> **Status: Future work.** This library is not part of the currently-shipping Cairn build. The design notes below are preserved as a planning record for a possible future release; the lib does not exist in the addon today. For the libraries that DO ship, see [Lib-Index](Lib-Index).
+
 Flat state machine with named transitions, per-state entry/exit hooks, optional guards/actions, and async transitions backed by Sequencer and Timer.
 
 Different shape from [[Cairn.Sequencer]]: where a Sequencer is "do this list of things in order, advance when each one is ready", an FSM is "I'm in some state, named events change which state I'm in, and entering/exiting a state runs hooks." They compose — an FSM with `actions = {...}` on a transition uses Sequencer internally.

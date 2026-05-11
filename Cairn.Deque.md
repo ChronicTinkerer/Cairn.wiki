@@ -1,5 +1,7 @@
 # Cairn.Deque
 
+> **Status: Future work.** This library is not part of the currently-shipping Cairn build. The design notes below are preserved as a planning record for a possible future release; the lib does not exist in the addon today. For the libraries that DO ship, see [Lib-Index](Lib-Index).
+
 A double-ended queue with O(1) push/pop at both ends. The same instance covers **deque, queue (FIFO), and stack (LIFO)** usage via method aliases — pick whichever vocabulary fits the call site. Useful for ring-buffer log tails, work queues with back-pressure, undo/redo stacks, BFS/DFS frontiers, and recent-items caches.
 
 ```lua

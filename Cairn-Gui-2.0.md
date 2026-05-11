@@ -171,11 +171,15 @@ Gui.contracts     -- registration-shape validators
 
 Consumers register custom widgets / layouts / themes / easings against these.
 
+## Design note: per-widget pub/sub is inline
+
+`widget.Cairn:On(eventName, fn)` / `:Fire(eventName, ...)` (the per-widget event registry used by `Click`, `TextChanged`, etc.) is implemented in a small inline registry inside `Cairn-Gui/Core/Events.lua` — ~25 lines. Cairn-Gui does NOT depend on `Cairn-Callback-1.0` for this.
+
+The decision: `Cairn-Callback-1.0` stays a pure CallbackHandler-1.0 upstream-compatibility shim (so it can win the `CallbackHandler-1.0` LibStub slot cleanly when no other implementation is loaded). Per-widget event registries are a Gui-internal concern with different needs than CallbackHandler's instance-per-target model, and absorbing those needs into Cairn-Callback would have grown that shim past its scoped surface. Two small registries, one purpose each.
+
 ## v1 family
 
-The pre-v2 widget kit (`Cairn-Gui-Tools-1.0`, `Cairn-Gui-Style-1.0`, `Cairn-Gui-Core-1.0`, `Cairn-Gui-Menu-1.0`) is derived from the BSD-licensed [Diesal libraries](https://www.curseforge.com/wow/addons/diesallibs) (2014, last upstream by diesal2010). It's also distributed standalone as [Diesal Continued](https://www.curseforge.com/wow/addons/diesal-continued) under the original `DiesalGUI-1.0` LibStub MAJORs.
-
-Cairn keeps loading the v1 family for the transition period. New code should use Cairn-Gui-2.0; the v1 family will eventually extract entirely to Diesal Continued.
+Removed. Cairn-2.0 ships with no Cairn-Gui-1.0 family. Existing v1 consumers should either migrate to Cairn-Gui-2.0 or pick up the BSD-licensed [Diesal Continued](https://www.curseforge.com/wow/addons/diesal-continued) under the original `DiesalGUI-1.0` MAJORs.
 
 ## See also
 

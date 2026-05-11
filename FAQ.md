@@ -8,7 +8,7 @@ Most popular WoW addons today don't actually use Ace3 wholesale. WeakAuras, Deta
 
 ## Can I use Cairn alongside Ace3 / ElvUI / Plater?
 
-Yes. Cairn is composable; nothing prevents you from depending on Cairn AND any Ace3-based lib. The one caveat is the bundled `CallbackHandler-1.0` shim — see [[Cairn.Events#elvui-and-callbackhandler-10|ElvUI and CallbackHandler-1.0]] in the Events page. Short version: Cairn registers its shim at MINOR=7 so ElvUI's bundled MINOR=8 wins when ElvUI is present. This is intentional and prevents an ElvUI unitframe init race.
+Yes. Cairn is composable; nothing prevents you from depending on Cairn AND any Ace3-based lib. The one caveat is the bundled `CallbackHandler-1.0` shim — `Cairn-Callback-1.0` also registers itself under the upstream `CallbackHandler-1.0` LibStub slot at MINOR=1, so any other CallbackHandler-1.0 implementation in the user's environment (ElvUI's, AceComm's, etc.) wins the slot. Cairn's copy is just a working fallback for when nothing else is loaded.
 
 ## My settings don't persist across `/reload`. Why?
 
@@ -28,9 +28,7 @@ Window's default frame strata is `HIGH` (since `Cairn-Gui-Widgets-Standard-2.0` 
 
 ## Should I use `Cairn-Gui-1.0` or `Cairn-Gui-2.0`?
 
-**New code: Cairn-Gui-2.0.** It's the active, supported widget kit with a modern composable architecture (registries, theme cascade, layout strategies, animation engine).
-
-The v1 family is in transition. It's derived from the BSD-licensed Diesal libraries and is also distributed standalone as [Diesal Continued](https://www.curseforge.com/wow/addons/diesal-continued) under the original `DiesalGUI-1.0` LibStub MAJORs. Cairn keeps loading v1 only to support consumers that haven't migrated yet (notably `Cairn-SettingsPanel-1.0`).
+**Cairn-Gui-2.0.** Cairn ships with no v1 widget family anymore. Existing v1 consumers should either migrate to Cairn-Gui-2.0 or pick up the standalone [Diesal Continued](https://www.curseforge.com/wow/addons/diesal-continued) addon under the original BSD-licensed `DiesalGUI-1.0` MAJORs.
 
 ## How do I get bug reports + a developer log dashboard?
 
@@ -44,9 +42,17 @@ Yes. Cairn ships per-flavor TOCs: `Cairn.toc` (Retail), `Cairn_Mists.toc` (MoP C
 
 Caveats:
 
-- `Cairn.EditMode` no-ops on non-Retail (Edit Mode is a Retail-only feature).
-- `Cairn.Settings` uses the modern Settings API which is partially supported on Vanilla 1.15.x and TBC Anniversary 2.5.5; consumers should treat Settings registration as best-effort there.
-- Everything else (Events, Log, DB, Addon, Slash, Locale, Hooks, Sequencer, Timer, FSM, Comm) works identically across flavors.
+- `Cairn.Settings` uses the modern Settings API which is partially supported on Vanilla 1.15.x and TBC Anniversary 2.5.5; on flavors where the global isn't available, the lib runs in stub mode (Get/Set/OnChange still work, but `:Open` prints a warning instead of opening a panel).
+- Everything else (Addon, DB, Events, Slash, Locale, Log, Hooks, Timer, Callback, Util, Media) works identically across flavors.
+
+## How do I confirm Cairn installed correctly?
+
+The standalone Cairn addon ships a `CairnDemo` sub-addon (`Cairn/SubAddons/CairnDemo/`). Enable it in your AddOns list, then:
+
+- `/cairndemo run` — runs a 20-line PASS/FAIL smoke covering every rewritten lib through the `Cairn.*` umbrella.
+- `/cairndemo gui` — pops a visible window with a clicky button, confirming Cairn-Gui-2.0 + Theme-Default loaded.
+
+CairnDemo also doubles as a reference implementation for new consumers — its source is the most complete worked example of using every Cairn lib through the umbrella.
 
 ## How do I report a bug?
 
@@ -62,6 +68,6 @@ MIT for everything in the Cairn repo, except:
 
 - LibStub (vendored, public domain)
 - LibSharedMedia-3.0 (vendored, LGPL v2.1)
-- The `Cairn-Gui-1.0` family files retain their original BSD 3-clause headers from the Diesal libraries.
+- `CairnUtil/AF_MD5.lua` (vendored kikito md5.lua + WoW compatibility tweaks, MIT; original copyright preserved in the file).
 
 End-user addons in Steven's other projects (Vellum, Forge, Forge_*, GPSGuide) are All Rights Reserved. Cairn-the-library and Cairn-Gui-2.0 are MIT.
