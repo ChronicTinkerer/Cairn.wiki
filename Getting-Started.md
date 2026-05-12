@@ -29,10 +29,9 @@ MyAddon/
   Libs/
     LibStub/LibStub.lua
     Cairn/
-      CairnUtil/Cairn-Util.lua        -- must load first
-      CairnUtil/Cairn-Util-Hash.lua
-      CairnUtil/Cairn-Util-Pcall.lua
-      CairnUtil/Cairn-Util-Table.lua
+      Core.lua                        -- namespace bootstrap, MUST load first
+      CairnUtil/Cairn-Util.lua        -- shared helpers, MUST load second
+      CairnUtil/AF_MD5.lua            -- vendored MD5 algorithm
       CairnAddon/Cairn-Addon.lua
       CairnDB/Cairn-DB.lua
       CairnEvents/Cairn-Events.lua
@@ -44,8 +43,11 @@ MyAddon/
       CairnCallback/Cairn-Callback.lua
       CairnMedia/Cairn-Media.lua
       CairnSettings/Cairn-Settings.lua
+      CairnFlow/Cairn-Flow.lua
   Core.lua
 ```
+
+Two non-negotiable rules for embedding: `Core.lua` (the namespace bootstrap) MUST be the first Cairn file in your TOC; `Cairn-Util.lua` MUST be the second. Every other Cairn lib pulls shared helpers from Cairn-Util at load time.
 
 ## Your first Cairn addon
 
@@ -76,7 +78,34 @@ function addon:OnInit()  log:Info("init: SVs ready") end
 function addon:OnLogin() log:Info("welcome back, scale=%s", tostring(db.profile.scale)) end
 ```
 
-The `Cairn.X:Method(...)` form is the umbrella style and is the recommended consumer surface. The equivalent direct form is `LibStub("Cairn-Addon-1.0"):New(...)`.
+The `Cairn.X:Method(...)` form is the namespace style and is the recommended consumer surface. The equivalent direct form is `LibStub("Cairn-Addon-1.0"):New(...)`.
+
+### One-call alternative: `Cairn.Register`
+
+The 25-line example above wires each lib explicitly. For typical addons the same setup collapses into a single call:
+
+```lua
+local addonName = ...
+local Addon     = {}
+
+Addon.Settings = Cairn.Register(addonName, Addon, {
+    minimap = false,
+    Slash   = true,    -- Addon.Slash = Cairn.Slash
+    DB      = true,    -- Addon.DB    = Cairn.DB
+    Events  = true,    -- Addon.Events = Cairn.Events
+    options = {
+        { key = "enabled", type = "toggle", default = true,  label = "Enabled" },
+        { key = "scale",   type = "range",  default = 1.0,   label = "Scale",
+          min = 0.5, max = 2.0, step = 0.1 },
+    },
+})
+
+local addon = Cairn.Addon:Get(addonName)
+function addon:OnInit()  print("init") end
+function addon:OnLogin() print("welcome") end
+```
+
+`Cairn.Register` creates the Cairn-DB instance, registers a Cairn-Settings panel, auto-wires companion libs as `Addon.<Flag>`, and returns a 12-field Metadata table. See [[Cairn.Addon]] for the full reference.
 
 Your `.toc` needs:
 
@@ -111,7 +140,7 @@ end
 
 The Cairn repo ships a `CairnDemo` sub-addon at `Cairn/SubAddons/CairnDemo/`. Enable it in the AddOns list, then:
 
-- `/cairndemo run` — runs a 20-line PASS/FAIL smoke covering every rewritten lib through the `Cairn.*` umbrella.
+- `/cairndemo smokes` — opens the button-driven smoke runner (1000+ assertions across every Cairn-X-1.0 lib in a scrollable window).
 - `/cairndemo gui` — pops a visible window with a clicky button, confirming the Cairn-Gui-2.0 stack + Theme-Default loaded.
 
 CairnDemo's source also doubles as a reference implementation for new consumers.

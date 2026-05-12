@@ -7,7 +7,7 @@
 - [[FAQ]]
 - [[Contributing]]
 
-**Libraries (build 14, `-1.0` MAJORs)**
+**Libraries (build 15, `-1.0` MAJORs)**
 - [[Cairn.Addon]]
 - [[Cairn.DB]]
 - [[Cairn.Slash]]
@@ -19,6 +19,7 @@
 - [[Cairn.Timer]]
 - [[Cairn.Media]]
 - [[Cairn.Settings]]
+- [[Cairn.Flow]]
 
 **Widget toolkit**
 - [[Cairn-Gui-2.0]]

@@ -49,10 +49,10 @@ Caveats:
 
 The standalone Cairn addon ships a `CairnDemo` sub-addon (`Cairn/SubAddons/CairnDemo/`). Enable it in your AddOns list, then:
 
-- `/cairndemo run` — runs a 20-line PASS/FAIL smoke covering every rewritten lib through the `Cairn.*` umbrella.
+- `/cairndemo smokes` — opens the button-driven smoke runner (1000+ assertions across every Cairn-X-1.0 lib in a scrollable window).
 - `/cairndemo gui` — pops a visible window with a clicky button, confirming Cairn-Gui-2.0 + Theme-Default loaded.
 
-CairnDemo also doubles as a reference implementation for new consumers — its source is the most complete worked example of using every Cairn lib through the umbrella.
+CairnDemo also doubles as a reference implementation for new consumers — its source is the most complete worked example of using every Cairn lib through the namespace.
 
 ## How do I report a bug?
 

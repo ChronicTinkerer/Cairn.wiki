@@ -18,9 +18,9 @@ This wiki is the **reference manual**. The repo's [README](https://github.com/Ch
 
 ## Library reference
 
-The 12 rewritten libs (all at LibStub MAJOR `Cairn-<Name>-1.0`, all reachable via the `Cairn.<Name>` umbrella):
+The rewritten libs (all at LibStub MAJOR `Cairn-<Name>-1.0`, all reachable via the `Cairn.<Name>` namespace):
 
-- [[Cairn.Addon]] — addon lifecycle helpers with retro-fire
+- [[Cairn.Addon]] — lifecycle helpers + `Cairn.Register` single-call orchestrator
 - [[Cairn.DB]] — SavedVariables with profiles + defaults
 - [[Cairn.Slash]] — slash router with nested subcommands + auto-help
 - [[Cairn.Events]] — WoW event router + internal addon-to-addon channel
@@ -30,17 +30,18 @@ The 12 rewritten libs (all at LibStub MAJOR `Cairn-<Name>-1.0`, all reachable vi
 - [[Cairn.Hooks]] — Pre / Post / Wrap hook helpers
 - [[Cairn.Timer]] — After / Every / Debounce / Stopwatch with ownership tracking
 - Cairn.Callback — CallbackHandler-1.0 upstream-compat shim
-- Cairn.Util — Hash / Pcall / Table sub-namespaces
+- Cairn.Util — Pcall / Table / String / Path / Numbers / Queue / ObjectPool / Bitfield / Array / Frame / Texture / Hash + Memoize / ResolveProviderMethod
+- Cairn.Flow — Sequencer / Decision tree / FSM (hierarchical) / Behavior tree
 - [[Cairn.Media]] — dual-mode media registry (private + public; fonts, statusbars, borders, backgrounds, sounds, icon glyphs)
 - [[Cairn.Settings]] — declarative schema + Blizzard panel bridge
 
-Widget toolkit (kept at `-2.0` MAJORs; accessed via `LibStub("Cairn-Gui-2.0")`, NOT the umbrella):
+Widget toolkit (kept at `-2.0` MAJORs; accessed via `LibStub("Cairn-Gui-2.0")` or via `Cairn.Register`'s `Gui = true` flag):
 
 - [[Cairn-Gui-2.0]] — modern widget library (Window, Button, ScrollFrame, EditBox, Dropdown, ...)
 
 ## Status
 
-**Current:** build 14. Twelve libs rewritten with `-1.0` MAJORs; Cairn-Gui-2.0 family ported verbatim.
+**Current:** build 15. Cairn-Addon orchestrator (`Cairn.Register` / `Cairn.NewLibrary` / `Cairn.GetRegistry`) shipped. 1100+ smoke assertions passing.
 
 **WoW client coverage:** Retail (120005), MoP Classic (50503), TBC Anniversary (20505), Classic Era / Hardcore (11508), Experimental PTR (120007).
 
