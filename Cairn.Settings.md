@@ -100,8 +100,122 @@ Both coexist. `:OpenStandalone()` prefers `Cairn-SettingsPanel-2.0` when present
 | `settings:OnChange(key, fn, owner)` | Subscribe; returns unsub closure. |
 | `settings:GetSchema()` | The schema array (read-only). |
 
+## Recent additions
+
+### Reactive disable
+```lua
+{ key = "useFancy", type = "toggle", label = "Use fancy mode", default = true },
+{ key = "fancyOpts", type = "range", label = "Fancy intensity",
+  min = 0, max = 10, step = 1, default = 5,
+  disableif = function(get) return not get("useFancy") end },
+```
+
+`disableif` returns truthy → the widget visually disables. Re-evaluated after every value write so siblings can react to changes. `disabled = true` is a static-disable shorthand for the truly-constant case.
+
+```lua
+local unsub = settings:OnDisableStateChanged(function(key, isDisabled) ... end)
+```
+
+Fires only on transitions, not on every refresh.
+
+### Search tags + locale phrase IDs
+```lua
+{ key = "scale", type = "range", label = "Frame Scale",
+  tags = { "size", "zoom" },
+  namePhraseId = "settings_scale_label",
+  descPhraseId = "settings_scale_tooltip",
+  ... },
+```
+
+`tags` populate the Blizzard panel's search bar (the widget's `label` is auto-added). `namePhraseId` / `descPhraseId` resolve through [[Cairn.Locale]] at panel-build time; they win over direct `label` / `tooltip` when both are set.
+
+### Batch introspection
+```lua
+local sliders = settings:GetWidgetsByType("range")
+for _, w in ipairs(sliders) do
+    settings:Set(w.entry.key, w.entry.default)
+end
+```
+
+Returns `{entry, setting, initializer}` tuples for every schema entry of the requested kind.
+
+### Custom control kinds
+```lua
+Cairn.Settings:RegisterControl("my_custom_widget", {
+    storageOnly = false,
+    requireArguments = {
+        choices = "table",
+        modifier = { type = "string", optional = true },
+        validator = function(value, entry)
+            if value < 0 then return false, "must be non-negative" end
+            return true
+        end,
+    },
+})
+```
+
+Consumer-defined control kinds register into the same `controlTypes` registry the built-ins use. `requireArguments` declares per-field validation: a Lua type string, an `{ type = "...", optional = true }` table, or a custom predicate function (MINOR 17). Schemas using the new kind validate at `:New` time with zero special-casing.
+
+### Modifier-click helper
+```lua
+local choices = Cairn.Settings:ModifiedClickOptions(false)
+-- { ALT = "Alt", CTRL = "Ctrl", SHIFT = "Shift", NONE = "None" }
+
+-- mustChooseKey = true excludes NONE (for cases where a modifier IS required)
+local choices2 = Cairn.Settings:ModifiedClickOptions(true)
+-- { ALT = "Alt", CTRL = "Ctrl", SHIFT = "Shift" }
+```
+
+Drop-in for any schema with a `type = "dropdown"` modifier-key picker.
+
+### Deep-link to a panel
+```lua
+Cairn.Settings:OpenToCategory("MyAddon")              -- main panel
+Cairn.Settings:OpenToCategory("MyAddon", "Display")   -- sub-section (future)
+```
+
+Slash commands can route to the panel by addon name without tracking Blizzard's category IDs.
+
+### Runtime predicates
+```lua
+{ key = "devOnly", type = "toggle", label = "Debug logging",
+  default = false,
+  isVisible  = function() return Cairn.devMode end,
+  canSearch  = false,             -- skip in panel search
+  newFeature = function() return version > 5 end },
+```
+
+`isVisible` HIDES (vs `disableif` which locks). `canSearch = false` removes the widget from search results. `newFeature` shows Blizzard's NEW tag.
+
+### Sub-settings
+```lua
+{ key = "enableFeature", type = "toggle", label = "Enable Feature",
+  default = true,
+  subSettings = {
+      { key = "featureScale", type = "range", label = "Scale",
+        min = 0, max = 2, step = 0.1, default = 1.0 },
+      { key = "featureColor", type = "toggle", label = "Use accent color",
+        default = false },
+  } },
+```
+
+Children visually nest below the parent and auto-lock when the parent value is falsy. Same flat key namespace as top-level entries (children are NOT scoped under the parent key). Override the parent-lock predicate via `entry.subSettingsModifiable = function(get) -> bool` for multi-condition locks.
+
+### Canvas vs vertical layout
+```lua
+-- Vertical (default): schema-driven panel
+Cairn.Settings:New(addonName, db, schema)
+
+-- Canvas: consumer owns the panel frame entirely
+Cairn.Settings:New(addonName, db, schema,
+                   { layout = "canvas", frame = myCustomPanel })
+```
+
+Vertical builds a Blizzard `Settings.RegisterVerticalLayoutCategory` panel from the schema. Canvas registers a `Settings.RegisterCanvasLayoutCategory` with your frame and skips schema-based rendering — storage / Get / Set / OnChange still flow through the schema. Missing `opts.frame` in canvas mode logs a warning and falls back to vertical so a misuse doesn't break the panel entirely.
+
 ## See also
 
 - [[Cairn.DB]] — backing storage.
+- [[Cairn.Locale]] — `namePhraseId` / `descPhraseId` resolve through it at panel-build time.
 - [[Cairn.EditMode]] — required for the `anchor` type.
 - [[Cairn-Gui-2.0]] — backs `Cairn-SettingsPanel-2.0`.

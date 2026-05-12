@@ -88,6 +88,83 @@ The Button's text becomes `L:Get("hello")` if `Cairn.Locale.Get("MyAddon")` exis
 
 Suppress all warnings with `opts.silent = true`.
 
+## MINOR 16 — AceLocale-style `:NewLocale` write-proxy API
+
+Sister API alongside `:New` + `L:Set` that returns a metatable-only write-proxy. Cuts source-locale-file line counts roughly in half via the auto-key-as-value shorthand.
+
+```lua
+-- enUS.lua  (default locale, auto-key-as-value)
+local L = Cairn.Locale:NewLocale("MyAddon", "enUS", true)
+if L then
+    L["Hello"]   = true        -- becomes "Hello" via the proxy
+    L["Goodbye"] = true        -- becomes "Goodbye"
+    L["Custom"]  = "Custom!"   -- explicit strings still accepted
+end
+
+-- deDE.lua  (translation, explicit values)
+local L = Cairn.Locale:NewLocale("MyAddon", "deDE")
+if L then
+    L["Hello"]   = "Hallo"
+    L["Goodbye"] = "Auf Wiedersehen"
+end
+```
+
+### Nil-return for non-current non-default locales
+
+Production default: `:NewLocale` returns `nil` when the locale isn't relevant to this client. A consumer's `if L then ... end` guard bails the rest of the locale file. Skips loading 200+ translated entries per non-current locale.
+
+The default locale ALWAYS returns the proxy (the default is canonical and needed for English-fallback lookup). The current client locale ALWAYS returns the proxy.
+
+### Dev-mode bypass
+
+```lua
+Cairn.Locale.devMode = true  -- set BEFORE any locale file loads
+```
+
+When set, EVERY `:NewLocale` call returns a proxy regardless of current. Banks populate for every locale. Combine with `GAME_LOCALE` (see below) to force-render a specific locale during translation work — translators see their target locale live without changing the client install.
+
+### First-definition-wins on default
+
+The default-locale proxy's `__newindex` no-ops if the key already exists. Locale files load in any order — later-loaded files don't trample earlier definitions. Explicit `nil` writes still delete (typo correction path).
+
+Non-default proxies overwrite as normal (translators legitimately fix their own typos).
+
+### Missing-key modes
+
+4th arg to `:NewLocale(app, locale, isDefault, mode)`:
+
+| Mode | Missing-key behavior |
+|------|---------------------|
+| `"warn"` (default) | Returns the key as value + prints a one-time chat warning per missing key (per session). |
+| `"silent"` | Returns the key as value. No print. Production-quiet. |
+| `"raw"` | Returns `nil`. Consumer handles fallback. |
+
+Mode is stored per-instance with last-call-wins. Typically the default-locale file sets the mode; translation files leave it unspecified.
+
+### Runtime locale switching
+
+```lua
+Cairn.Locale:SetActiveLocale("frFR")  -- or :SetOverride, same thing
+Cairn.Locale:GetLocale()              -- "frFR"
+```
+
+Fires `Cairn-Locale:Changed` via Cairn-Events when the effective locale moves. UIs displaying localized text can subscribe and refresh.
+
+### GAME_LOCALE precedence
+
+If `GAME_LOCALE` is set to a non-empty string, `Cairn.Locale:GetLocale()` returns it (after the `:SetOverride`/`:SetActiveLocale` value if set, before `GetLocale()`). Translator-tooling pattern: set `GAME_LOCALE` in your dev install before any addon loads; combine with `devMode = true` and target-locale population in `:NewLocale` proxies for live re-renders.
+
+### API reference (MINOR 16 additions)
+
+| Method | What it does |
+|--------|--------------|
+| `Cairn.Locale:NewLocale(app, locale, isDefault, mode)` | Return a write-proxy or nil. |
+| `Cairn.Locale.devMode` (bool) | When true, force all `:NewLocale` calls to return proxies. |
+| `Cairn.Locale:SetActiveLocale(locale)` | Alias for `:SetOverride`. |
+| `Cairn.Locale:GetPhrase(app, key)` | Lib-level lookup; nil on miss (MINOR 15). |
+| `Cairn.Locale:GetEnglishFallback(app, key)` | Reads only the enUS bank, regardless of current (MINOR 15). |
+
 ## See also
 
 - [[Cairn-Gui-2.0]] — widget text setters resolve `@namespace:key` prefixes through Cairn.Locale.
+- [[Cairn.Slash]] — `:RegisterSubcommand` uses `:GetPhrase` + `:GetEnglishFallback` for locale-fallback sub-command matching.

@@ -7,7 +7,7 @@
 - [[FAQ]]
 - [[Contributing]]
 
-**Libraries (build 15, `-1.0` MAJORs)**
+**Libraries (`-1.0` MAJORs)**
 - [[Cairn.Addon]]
 - [[Cairn.DB]]
 - [[Cairn.Slash]]

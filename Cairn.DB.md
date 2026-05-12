@@ -97,6 +97,55 @@ end, "MyAddon")
 | `db:CopyProfile(from, to)` | Deep-copy. Overwrites `to`. |
 | `db:OnProfileChanged(fn, owner)` | Subscribe; returns unsub closure. |
 
+## MINOR 16 — Automatic SV shrinkage on PLAYER_LOGOUT
+
+At PLAYER_LOGOUT, Cairn.DB walks every registered instance and strips per-key values that equal the consumer's defaults. On the next load, the wildcardMerge pass re-fills the stripped keys transparently. **Effect:** the SV file on disk shrinks proportional to how-much-the-user-stuck-with-defaults; load time stays identical.
+
+No consumer wiring required — `:New(svName, defaults)` installs a lazy PLAYER_LOGOUT listener the first time an instance is created with non-nil defaults. Addons that don't pass defaults pay zero cost.
+
+### Blocker rule (table-default vs scalar user value)
+
+The walk never recurses into a user-set scalar where the default is a table. This prevents corrupting structural data the user (or a migration) intentionally placed there:
+
+```lua
+-- Defaults
+defaults = { profile = { meta = { wrap = "table" } } }
+
+-- User writes a scalar where the default was a table
+db.profile.meta = 5
+
+-- After PLAYER_LOGOUT: db.profile.meta stays at 5
+-- (the lib doesn't try to "match" a scalar against a table default)
+```
+
+### Wildcard support
+
+Wildcard defaults (`["*"]` one-level + `["**"]` recursive) participate in the strip pass. User-keys not covered by an explicit default are compared against the wildcard sub-default; full matches strip, partial matches keep diverged keys.
+
+```lua
+defaults = { profile = {
+    characters = { ["*"] = { level = 1, xp = 0 } },
+} }
+
+-- After user plays:
+-- db.profile.characters.Hero1 = { level = 1, xp = 0 }  (entirely default)
+-- db.profile.characters.Hero2 = { level = 10, xp = 0 } (diverged on level)
+
+-- After PLAYER_LOGOUT:
+-- Hero1: removed entirely
+-- Hero2: { level = 10 }  (xp stripped, level kept)
+```
+
+### Manual trigger
+
+Exposed for testing and introspection (e.g. a debug "would-be-stripped" preview):
+
+```lua
+db:_RemoveDefaults()                  -- run the strip now
+Cairn.DB._RunRemoveDefaults()         -- strip EVERY registered DB (what PLAYER_LOGOUT fires)
+Cairn.DB._removeDefaultsWalk(t, d)    -- raw strip fn, for unit tests
+```
+
 ## See also
 
 - [[Cairn.Settings]] — declarative schema that uses Cairn.DB as its storage.

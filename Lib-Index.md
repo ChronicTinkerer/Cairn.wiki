@@ -2,7 +2,7 @@
 
 Every public Cairn library at a glance. Click through for full reference.
 
-## Rewritten libs (build 15 — `-1.0` MAJORs)
+## Rewritten libs (`-1.0` MAJORs)
 
 The rewritten libs all carry a `-1.0` LibStub MAJOR suffix. The preferred consumer surface is the `_G.Cairn` namespace (`Cairn.<Name>:Method(...)`), which lazy-resolves to `LibStub("Cairn-<Name>-1.0")`.
 

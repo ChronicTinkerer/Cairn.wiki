@@ -110,7 +110,47 @@ Useful for testing or for one slash command invoking another.
 | `s:GetSubcommands()` | Array of `{ name, help }` (MINOR 2+). |
 | `s:GetSlashes()` | Array of every slash this object responds to (MINOR 2+). |
 
+## MINOR 16 — `:RegisterSubcommand` (locale-fallback + case-insensitive)
+
+Sister method to `:Sub` that integrates with [[Cairn.Locale]] for non-English clients. A sub-command registered with a phrase ID matches BOTH the current-locale form AND the English form, so non-English users can follow English-language guides verbatim while typing the localized form natively in-game.
+
+```lua
+-- Locale setup
+local L = Cairn.Locale:New("MyAddon")
+L:Set("enUS", { resetcmd = "reset", showcmd = "show" })
+L:Set("deDE", { resetcmd = "zuruecksetzen", showcmd = "zeigen" })
+
+-- Slash registration with locale-aware sub-commands
+local s = Cairn.Slash:Register("MyAddon", "/myaddon")
+s:RegisterSubcommand("resetcmd", function() MyAddon:Reset() end,
+                     { description = "reset everything" })
+s:RegisterSubcommand("showcmd",  function() MyAddon:Show() end)
+```
+
+On a German client, BOTH `/myaddon zuruecksetzen` AND `/myaddon reset` route to the reset handler. Case-insensitive matching is automatic for these subs — the user-typed token is lowercased before lookup, but locale strings keep their consumer-declared case (German nouns stay capitalized).
+
+### opts
+
+| Option | What it does |
+|--------|--------------|
+| `description` | Auto-help text (forwarded to `:Sub`). |
+| `strictLocale = true` | Register ONLY the current-locale form. English fallback skipped. |
+
+### `opts.addonName` on `:Register`
+
+The root node captures the consumer's addon name at `:Register` time and uses it to query [[Cairn.Locale]]. By default the addon name equals the `name` arg. Pass `opts.addonName = "OtherName"` if your Cairn-Locale instance is registered under a different name:
+
+```lua
+local s = Cairn.Slash:Register("MyAddonSlash", "/myaddon",
+                               { addonName = "MyAddon" })
+```
+
+### Case-insensitive dispatch
+
+Sub-commands registered via `:RegisterSubcommand` populate `_subsLower[name:lower()]` alongside the case-sensitive `_subs[name]`. The dispatcher tries case-sensitive lookup first, then falls back to lowercase lookup. Existing `:Sub` semantics (case-sensitive only) are preserved for backward-compat — only `:RegisterSubcommand` opts into case-insensitive matching.
+
 ## See also
 
 - [[Cairn.Addon]] — addons typically register their slash in `OnInit`.
+- [[Cairn.Locale]] — `:GetPhrase` + `:GetEnglishFallback` are the lookup methods `:RegisterSubcommand` uses.
 - The `/cairn` slash itself is registered via `Cairn:RegisterSlashSub` on the umbrella, not via `Cairn.Slash.Register`. They're separate systems.

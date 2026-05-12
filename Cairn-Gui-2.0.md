@@ -141,7 +141,7 @@ Widgets have a built-in animation engine accessible via `widget.Cairn:Animate(pr
 
 For most consumers the animation engine runs implicitly: state-variant color changes (button hover, focus ring) animate via the theme's `transition` token without explicit calls.
 
-## Introspection (Decision 10B)
+## Introspection
 
 `Cairn.Dev = true` enables debug overlays:
 
